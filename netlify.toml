@@ -1,0 +1,22 @@
+[build]
+  publish = "."
+  command = ""
+
+# صفحات جميلة: /dashboard بدلاً من /dashboard.html
+[[redirects]]
+  from = "/dashboard"
+  to = "/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/survey"
+  to = "/index.html"
+  status = 200
+
+# ترويسات أمان أساسية (موقع ثابت بالكامل — لا كود خادمي)
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

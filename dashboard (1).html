@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>لوحة تحليل رضا العملاء — ZAILCO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --deep:#0f3b1e; --green:#1b5e2e; --mid:#287a3e; --bright:#34964d;
+    --soft:#e6f4ea; --tint:#f2fbf5; --border:#b7dfc3; --text:#102617;
+    --muted:#3f6149; --amber:#c9a227; --red:#a83232;
+    --shadow:0 8px 24px rgba(15,59,30,.10);
+  }
+  *{box-sizing:border-box}
+  body{
+    font-family:"Cairo",sans-serif;margin:0;padding:20px;color:var(--text);
+    background:linear-gradient(180deg,#e7f3ea 0%,#eef6f0 55%,#f7fcf9 100%);
+    line-height:1.6;
+  }
+  .wrap{max-width:1120px;margin:0 auto}
+  header.top{
+    background:linear-gradient(135deg,var(--deep) 0%,var(--green) 55%,var(--mid) 100%);
+    color:#fff;border-radius:18px;padding:26px 24px;text-align:center;
+    box-shadow:var(--shadow);border-bottom:4px solid var(--bright);
+  }
+  header.top h1{margin:0 0 6px;font-size:23px;font-weight:800}
+  header.top p{margin:0;font-size:13px;color:#dcf7e5;font-weight:700}
+  .bar-tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+  .btn{
+    font-family:inherit;cursor:pointer;border:1.5px solid rgba(255,255,255,.5);
+    background:rgba(255,255,255,.14);color:#fff;padding:8px 16px;border-radius:10px;
+    font-size:13px;font-weight:800;transition:.15s;
+  }
+  .btn:hover{background:rgba(255,255,255,.26)}
+  .btn.solid{background:#fff;color:var(--deep);border-color:#fff}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+  .kpi{
+    background:#fff;border:1.5px solid var(--border);border-radius:15px;padding:16px 14px;
+    text-align:center;box-shadow:var(--shadow);
+  }
+  .kpi .v{font-size:26px;font-weight:800;color:var(--green);line-height:1.2}
+  .kpi .l{font-size:12px;font-weight:700;color:var(--muted);margin-top:4px}
+  .kpi.hero{background:linear-gradient(160deg,var(--deep),var(--mid));border-color:var(--deep)}
+  .kpi.hero .v{color:#fff}.kpi.hero .l{color:#cdebd8}
+  .card{
+    background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:18px;
+    box-shadow:var(--shadow);margin-bottom:16px;
+  }
+  .card h2{
+    margin:0 0 14px;font-size:15.5px;font-weight:800;color:var(--deep);
+    display:flex;align-items:center;gap:8px;
+    padding-bottom:10px;border-bottom:1.5px solid var(--soft);
+  }
+  .grid2{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;align-items:start}
+  .row{display:grid;grid-template-columns:1fr 56px 44px;gap:10px;align-items:center;margin-bottom:9px;font-size:13px}
+  .row .name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .track{background:var(--soft);border-radius:8px;height:13px;overflow:hidden}
+  .fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--mid),var(--bright));transition:width .5s}
+  .fill.low{background:linear-gradient(90deg,#b34545,#d97b6c)}
+  .fill.mid{background:linear-gradient(90deg,#c9a227,#e0c457)}
+  .score{text-align:center;font-weight:800;font-size:13px;color:var(--green)}
+  .donut{
+    width:170px;height:170px;border-radius:50%;margin:6px auto 14px;position:relative;
+    background:conic-gradient(var(--green) 0 0,#eef6f0 0 100%);
+  }
+  .donut::after{
+    content:"";position:absolute;inset:26px;background:#fff;border-radius:50%;
+    box-shadow:inset 0 0 0 1.5px var(--soft);
+  }
+  .donut .center{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;z-index:2;
+  }
+  .donut .center b{font-size:24px;color:var(--deep);line-height:1}
+  .donut .center span{font-size:11px;color:var(--muted);font-weight:700}
+  .legend{display:flex;flex-direction:column;gap:7px;font-size:12.5px;font-weight:700}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:7px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{background:var(--soft);color:var(--deep);font-weight:800;padding:9px 8px;text-align:center;font-size:12px}
+  td{padding:8px;border-bottom:1px solid #eaf6ee;text-align:center}
+  td.r{text-align:right;font-weight:700}
+  .pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:800}
+  .pill.p{background:#e6f4ea;color:var(--green)}
+  .pill.n{background:#fdf6e3;color:#8a6d1a}
+  .pill.d{background:#fdecec;color:var(--red)}
+  .empty{text-align:center;padding:26px;color:var(--muted);font-weight:700;font-size:14px}
+  .setup{
+    background:#fffdf3;border:1.5px dashed #d9c27a;border-radius:14px;padding:18px;
+    font-size:13.5px;font-weight:600;color:#5b4a12;
+  }
+  .setup code{background:#0f3b1e;color:#a9e6bd;padding:2px 7px;border-radius:6px;font-size:12px;direction:ltr;display:inline-block}
+  footer{text-align:center;font-size:11.5px;color:var(--muted);font-weight:700;padding:18px 0 6px}
+  @media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+  @media(max-width:520px){.kpis{grid-template-columns:1fr}.row{grid-template-columns:1fr 44px;gap:6px}.row .track{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>لوحة تحليل رضا العملاء — شركة الزيلعي (ZAILCO)</h1>
+    <p id="meta">جارٍ تحميل البيانات…</p>
+    <div class="bar-tools">
+      <button class="btn solid" id="reload">🔄 تحديث البيانات</button>
+      <button class="btn" id="toggleSetup">⚙️ إعداد الربط</button>
+    </div>
+  </header>
+
+  <div class="setup" id="setupBox" style="display:none;margin-top:16px">
+    <b>كيف تربط اللوحة بجدول Google Sheets؟</b><br />
+    1. افتح جدولك ← <code>Extensions → Apps Script</code> ← الصق محتوى <code>Code.gs</code>.<br />
+    2. <code>Deploy → New deployment → Web app</code> ← Execute as: <b>Me</b> ← Access: <b>Anyone</b>.<br />
+    3. انسخ رابط <code>/exec</code> والصقه داخل <code>dashboard.html</code> في السطر:
+    <code>const ENDPOINT = "…/exec";</code><br />
+    4. ارفع الملفين إلى Netlify، وسيقرأ التقرير مباشرة من الجدول.
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>📦 متوسط رضا المنتجات (من 5)</h2>
+      <div id="products"></div>
+    </div>
+    <div class="card">
+      <h2>⭐ صافي التوصية (NPS)</h2>
+      <div class="donut" id="donut"><div class="center"><b id="npsVal">—</b><span>من 100</span></div></div>
+      <div class="legend" id="npsLegend"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>🔻 أضعف البنود (أولويات التحسين)</h2>
+      <div id="weak"></div>
+    </div>
+    <div class="card">
+      <h2>🏅 توزيع التقدير العام</h2>
+      <div id="levels"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📋 آخر الردود</h2>
+    <div style="overflow-x:auto"><table id="recent"></table></div>
+  </div>
+
+  <footer>ZAILCO — إدارة الجودة · تُحدَّث اللوحة تلقائياً عند كل استجابة جديدة</footer>
+</div>
+
+<script>
+  /* ====== رابط Apps Script المنشور (Web app /exec) — نفس رابط الاستبيان ====== */
+  const ENDPOINT = "https://script.google.com/macros/s/AKfycbyRaH7WBCNVidYu_X94il3HZ2e09tJrWUuKA1VBgIHii1Q-G8NFgl6S0iNJ761kfy6S/exec";
+
+  const state = { data: null };
+
+  function el(id){ return document.getElementById(id); }
+
+  function pctOf(v){ return v === null || v === undefined ? 0 : Math.max(0, Math.min(100, (v / 5) * 100)); }
+
+  function fillClass(v){ if (v === null) return ""; if (v < 3) return "low"; if (v < 4) return "mid"; return ""; }
+
+  function renderKpis(d){
+    const cards = [
+      { l: "عدد الاستجابات", v: d.total, hero: true },
+      { l: "المتوسط العام (من 5)", v: d.overall_avg !== null ? d.overall_avg.toFixed(2) : "—" },
+      { l: "نسبة الرضا", v: d.overall_pct !== null ? d.overall_pct + "%" : "—" },
+      { l: "التقدير العام", v: d.overall_level || "—" },
+      { l: "محور الطاقم البيعي", v: d.sales_avg !== null ? d.sales_avg.toFixed(2) : "—" },
+      { l: "محور الطاقم الوظيفي", v: d.staff_avg !== null ? d.staff_avg.toFixed(2) : "—" },
+      { l: "محور المنتجات", v: d.products_avg !== null ? d.products_avg.toFixed(2) : "—" },
+      { l: "صافي التوصية NPS", v: d.nps !== null ? d.nps : "—" }
+    ];
+    el("kpis").innerHTML = cards.map(c => `
+      <div class="kpi ${c.hero ? "hero" : ""}">
+        <div class="v">${c.v === undefined || c.v === null ? "—" : c.v}</div>
+        <div class="l">${c.l}</div>
+      </div>`).join("");
+  }
+
+  function renderProducts(list){
+    if (!list || !list.length){ el("products").innerHTML = '<div class="empty">لا توجد بيانات منتجات بعد — أرسل استبياناً أولاً.</div>'; return; }
+    el("products").innerHTML = list.map(p => `
+      <div class="row">
+        <span class="name" title="${p.label}">${p.label}</span>
+        <div class="track"><div class="fill ${fillClass(p.avg)}" style="width:${pctOf(p.avg)}%"></div></div>
+        <span class="score">${p.avg !== null ? p.avg.toFixed(2) : "—"}</span>
+      </div>`).join("");
+  }
+
+  function renderNps(d){
+    const c = d.nps_counts || { promoter:0, passive:0, detractor:0 };
+    const t = c.promoter + c.passive + c.detractor;
+    el("npsVal").textContent = d.nps !== null ? d.nps : "—";
+    if (t > 0){
+      const pp = (c.promoter / t) * 100, pa = (c.passive / t) * 100, pd = (c.detractor / t) * 100;
+      el("donut").style.background =
+        `conic-gradient(#1b5e2e 0 ${pp}%, #c9a227 ${pp}% ${pp + pa}%, #a83232 ${pp + pa}% 100%)`;
+    }
+    el("npsLegend").innerHTML = `
+      <div><i style="background:#1b5e2e"></i>مروّج (9–10): <b>${c.promoter}</b></div>
+      <div><i style="background:#c9a227"></i>محايد (7–8): <b>${c.passive}</b></div>
+      <div><i style="background:#a83232"></i>منتقد (0–6): <b>${c.detractor}</b></div>
+      <div style="margin-top:6px;color:#3f6149">متوسط الدرجة الخام: <b>${d.nps_avg_raw !== null ? d.nps_avg_raw : "—"}</b> / 10</div>`;
+  }
+
+  function renderWeak(list){
+    if (!list || !list.length){ el("weak").innerHTML = '<div class="empty">لا توجد بنود مقيّمة بعد.</div>'; return; }
+    el("weak").innerHTML = list.map(it => {
+      const avgVal = (it && it.avg !== null && it.avg !== undefined) ? Number(it.avg) : null;
+      return `
+      <div class="row">
+        <span class="name" title="${it.label}">${it.label}</span>
+        <div class="track"><div class="fill ${fillClass(avgVal)}" style="width:${pctOf(avgVal)}%"></div></div>
+        <span class="score">${avgVal !== null ? avgVal.toFixed(2) : "—"}</span>
+      </div>`;
+    }).join("");
+  }
+
+  function renderLevels(d){
+    const cats = d.categories || {};
+    const keys = ["ممتاز","جيد جداً","جيد","مقبول","ضعيف"];
+    const total = keys.reduce((s,k) => s + (cats[k] || 0), 0) || 1;
+    el("levels").innerHTML = keys.map(k => {
+      const v = cats[k] || 0, p = (v / total) * 100;
+      return `<div class="row">
+        <span class="name">${k}</span>
+        <div class="track"><div class="fill" style="width:${p}%"></div></div>
+        <span class="score">${v}</span>
+      </div>`;
+    }).join("");
+  }
+
+  function renderRecent(rows){
+    const head = ["التاريخ","العميل","المدينة","المنتج","المتوسط","NPS"];
+    if (!rows || !rows.length){
+      el("recent").innerHTML = '<tr><td class="empty" colspan="6">لا توجد ردود بعد.</td></tr>';
+      return;
+    }
+    const body = rows.map(r => {
+      const cls = r.nps >= 9 ? "p" : (r.nps >= 7 ? "n" : "d");
+      const npsCell = (r.nps === null || r.nps === undefined) ? "—" : `<span class="pill ${cls}">${r.nps}</span>`;
+      return `<tr>
+        <td>${r.at || ""}</td>
+        <td class="r">${r.customer || ""}</td>
+        <td>${r.city || ""}</td>
+        <td>${r.product || ""}</td>
+        <td>${r.avg !== null ? Number(r.avg).toFixed(2) : "—"}</td>
+        <td>${npsCell}</td>
+      </tr>`;
+    }).join("");
+    el("recent").innerHTML = `<thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</thead><tbody>${body}</tbody>`;
+  }
+
+  function renderAll(d){
+    state.data = d;
+    el("meta").textContent = `آخر تحديث: ${(d.generated_at || "").replace("T"," ").slice(0,16)} · عدد الاستجابات: ${d.total}`;
+    renderKpis(d); renderProducts(d.products); renderNps(d);
+    renderWeak(d.weakest_items); renderLevels(d); renderRecent(d.rows);
+  }
+
+  let cbSeq = 0;
+
+  function load(){
+    if (!ENDPOINT){
+      el("meta").textContent = "لم يتم ضبط رابط Apps Script بعد — افتح «إعداد الربط».";
+      el("setupBox").style.display = "block";
+      renderKpis({ total:0, overall_avg:null, overall_pct:null, overall_level:"—", sales_avg:null, staff_avg:null, products_avg:null, nps:null });
+      renderProducts([]); renderNps({ nps_counts:{promoter:0,passive:0,detractor:0}, nps:null, nps_avg_raw:null });
+      renderWeak([]); renderLevels({ categories:{} }); renderRecent([]);
+      return;
+    }
+    el("meta").textContent = "جارٍ تحديث البيانات…";
+    const cb = "zailcoDash" + (++cbSeq);
+    window[cb] = function (payload){
+      try { renderAll(payload); } catch (err){ el("meta").textContent = "تعذر عرض البيانات: " + err.message; }
+      delete window[cb];
+      if (script && script.parentNode) script.parentNode.removeChild(script);
+    };
+    const script = document.createElement("script");
+    script.src = ENDPOINT + (ENDPOINT.indexOf("?") > -1 ? "&" : "?") + "api=dashboard&callback=" + cb + "&_=" + Date.now();
+    script.onerror = function (){
+      el("meta").textContent = "تعذر الوصول إلى الجدول — تحقق من رابط النشر وصلاحية Anyone.";
+    };
+    document.body.appendChild(script);
+  }
+
+  el("reload").addEventListener("click", load);
+  el("toggleSetup").addEventListener("click", function (){
+    const b = el("setupBox");
+    b.style.display = b.style.display === "none" ? "block" : "none";
+  });
+
+  load();
+</script>
+</body>
+</html>
